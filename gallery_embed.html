@@ -1,0 +1,48 @@
+<!-- 読者が作った本ギャラリー — cortis出版（GitHub gallery.json を読み込み） -->
+<div id="bk-gallery">
+<style>
+#bk-gallery *{box-sizing:border-box;margin:0;padding:0}
+#bk-gallery{font-family:"Hiragino Sans","Yu Gothic",sans-serif;color:#222;max-width:1000px;margin:0 auto}
+#bk-gallery .gh{text-align:center;margin-bottom:24px}
+#bk-gallery .gh h2{font-size:1.6rem;color:#1a1a2e}
+#bk-gallery .gh p{color:#777;font-size:.9rem;margin-top:6px}
+#bk-gallery .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px}
+#bk-gallery .bookcard{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.1);transition:transform .2s}
+#bk-gallery .bookcard:hover{transform:translateY(-4px)}
+#bk-gallery .bookcard .cov{width:100%;aspect-ratio:3/4.5;object-fit:cover;background:#e8eaf6;display:flex;align-items:center;justify-content:center;color:#9fa8da;font-size:.8rem}
+#bk-gallery .bookcard .info{padding:12px}
+#bk-gallery .bookcard .ttl{font-size:.92rem;font-weight:700;color:#1a1a2e;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#bk-gallery .bookcard .au{font-size:.78rem;color:#888;margin-top:5px}
+#bk-gallery .bookcard .gn{display:inline-block;font-size:.68rem;background:#e8f5e9;color:#2e7d32;border-radius:4px;padding:2px 6px;margin-top:6px}
+#bk-gallery .loading{text-align:center;padding:40px;color:#999}
+#bk-gallery .gcta{margin-top:32px;padding:22px;background:#1a1a2e;border-radius:12px;text-align:center;color:#fff}
+#bk-gallery .gcta p{font-size:.88rem;opacity:.9;margin-bottom:10px}
+#bk-gallery .gcta a{display:inline-block;background:#90caf9;color:#0d1b3e;font-weight:700;text-decoration:none;padding:11px 22px;border-radius:8px}
+</style>
+<div class="gh">
+  <h2>📚 読者が作った本ギャラリー</h2>
+  <p>「本づくりキット」で生まれた本を紹介しています。掲載希望の方には特典の表紙をプレゼント。</p>
+</div>
+<div class="grid" id="bk-gallery-grid"><div class="loading">読み込み中…</div></div>
+<div class="gcta">
+  <p>あなたの本もここに載せませんか？ 無料ツールで本を作って応募するだけ。</p>
+  <a href="https://cortispublisher.com/book-kit/">📘 本づくりキットを使う →</a>
+</div>
+<script>
+(function(){
+  fetch('https://cdn.jsdelivr.net/gh/fullneruson-dev/epub-converter@main/gallery.json?t='+Date.now())
+    .then(function(r){return r.json();})
+    .then(function(data){
+      var grid=document.getElementById('bk-gallery-grid');
+      var books=(data.books||[]);
+      if(!books.length){grid.innerHTML='<div class="loading">まだ掲載本はありません。第1号はあなたかも！</div>';return;}
+      grid.innerHTML=books.map(function(b){
+        var cov=b.cover?'<img class="cov" src="'+b.cover+'" alt="'+esc(b.title)+'" loading="lazy" onerror="this.outerHTML=\'<div class=cov>表紙準備中</div>\'">':'<div class="cov">表紙準備中</div>';
+        return '<div class="bookcard">'+cov+'<div class="info"><div class="ttl">'+esc(b.title)+'</div><div class="au">'+esc(b.author||'')+'</div>'+(b.genre?'<span class="gn">'+esc(b.genre)+'</span>':'')+'</div></div>';
+      }).join('');
+    })
+    .catch(function(e){document.getElementById('bk-gallery-grid').innerHTML='<div class="loading">読み込みに失敗しました</div>';});
+  function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+})();
+</script>
+</div>

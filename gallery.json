@@ -1,0 +1,13 @@
+{
+  "updated": "2026-05-30",
+  "books": [
+    {
+      "title": "サンプル：はじめての電子書籍出版",
+      "author": "cortis出版",
+      "genre": "実用書",
+      "cover": "https://cortispublisher.com/wp-content/uploads/sample-cover.jpg",
+      "comment": "本づくりキットで作成した見本です。あなたの本もここに掲載されます。",
+      "date": "2026-05-30"
+    }
+  ]
+}
