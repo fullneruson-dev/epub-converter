@@ -1,0 +1,386 @@
+<!-- ============================================================
+     本づくりキット v2 — cortis出版（サーバーレス・API課金ゼロ）
+     原稿(docx/txt/pages/PDF) → ページ数計算 → 背幅/表紙サイズ自動チェック
+     → EPUB + ペーパーバックPDF を一気生成
+     WordPressカスタムHTMLブロックに貼り付け
+     ============================================================ -->
+<div id="bk-wrap">
+<style>
+#bk-wrap *{box-sizing:border-box;margin:0;padding:0}
+#bk-wrap{font-family:"Hiragino Sans","Yu Gothic",sans-serif;color:#222;max-width:680px;margin:0 auto;line-height:1.6}
+#bk-wrap h2{font-size:1.5rem;color:#1a1a2e;margin-bottom:4px}
+#bk-wrap .sub{color:#777;font-size:.85rem;margin-bottom:22px}
+#bk-wrap .card{background:#fff;border-radius:14px;padding:26px;box-shadow:0 2px 18px rgba(0,0,0,.08);margin-bottom:18px}
+#bk-wrap label{display:block;font-weight:700;margin:14px 0 5px;font-size:.88rem}
+#bk-wrap .badge{font-size:.68rem;background:#e8f5e9;color:#2e7d32;border-radius:4px;padding:2px 6px;margin-left:6px}
+#bk-wrap .badge.opt{background:#fff3e0;color:#e65100}
+#bk-wrap input[type=text],#bk-wrap select{width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:8px;font-size:.92rem;background:#fff}
+#bk-wrap input[type=text]:focus,#bk-wrap select:focus{outline:none;border-color:#5c6bc0}
+#bk-wrap .row{display:flex;gap:12px}
+#bk-wrap .row>div{flex:1}
+#bk-wrap .drop{border:2px dashed #bbb;border-radius:10px;padding:26px 16px;text-align:center;cursor:pointer;background:#fafafa;transition:.2s}
+#bk-wrap .drop.over{border-color:#5c6bc0;background:#eef0fb}
+#bk-wrap .drop p{color:#888;font-size:.84rem;margin-top:6px}
+#bk-wrap .drop strong{color:#5c6bc0}
+#bk-wrap input[type=file]{display:none}
+#bk-wrap .cvr{width:100%;padding:8px;border:1.5px solid #ddd;border-radius:8px;font-size:.85rem;cursor:pointer}
+#bk-wrap .btn{width:100%;margin-top:18px;padding:15px;background:#5c6bc0;color:#fff;border:none;border-radius:10px;font-size:1.02rem;font-weight:700;cursor:pointer;transition:.2s}
+#bk-wrap .btn:hover{background:#3949ab}
+#bk-wrap .btn:disabled{background:#aaa;cursor:not-allowed}
+#bk-wrap .btn.ghost{background:#fff;color:#5c6bc0;border:2px solid #5c6bc0}
+#bk-wrap .btn.ghost:hover{background:#eef0fb}
+#bk-wrap .spec{display:none;margin-top:8px;background:#f5f7ff;border:1px solid #dfe3f5;border-radius:10px;padding:18px}
+#bk-wrap .spec.show{display:block}
+#bk-wrap .spec h3{font-size:1rem;color:#1a1a2e;margin-bottom:12px}
+#bk-wrap .spec .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+#bk-wrap .spec .item{background:#fff;border-radius:8px;padding:10px 12px}
+#bk-wrap .spec .item .k{font-size:.72rem;color:#888}
+#bk-wrap .spec .item .v{font-size:1.05rem;font-weight:700;color:#1a1a2e}
+#bk-wrap .spec .item .v small{font-size:.7rem;font-weight:400;color:#999}
+#bk-wrap .note{font-size:.78rem;color:#999;margin-top:8px}
+#bk-wrap .prog{display:none;text-align:center;margin-top:14px;color:#5c6bc0;font-size:.9rem}
+#bk-wrap .prog.show{display:block}
+#bk-wrap .spin{display:inline-block;width:20px;height:20px;border:3px solid #ddd;border-top-color:#5c6bc0;border-radius:50%;animation:bkspin .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes bkspin{to{transform:rotate(360deg)}}
+#bk-wrap .err{display:none;margin-top:12px;padding:12px;background:#ffebee;border-radius:8px;color:#c62828;font-size:.85rem}
+#bk-wrap .err.show{display:block}
+#bk-wrap .dlbox{display:none;margin-top:12px;gap:10px}
+#bk-wrap .dlbox.show{display:flex;flex-wrap:wrap}
+#bk-wrap .promo{margin-top:6px;background:#fffdf5;border:1px solid #f0e6c0;border-radius:10px;padding:16px}
+#bk-wrap .promo label{display:flex;align-items:flex-start;gap:8px;font-weight:600;font-size:.86rem;cursor:pointer;margin:0}
+#bk-wrap .promo input{margin-top:3px}
+#bk-wrap .promo .desc{font-size:.78rem;color:#a07c00;margin-top:6px;padding-left:24px}
+#bk-wrap .cta-box{margin-top:18px;padding:18px;background:#1a1a2e;border-radius:12px;text-align:center;color:#fff}
+#bk-wrap .cta-box p{font-size:.82rem;opacity:.85;margin-bottom:8px}
+#bk-wrap .cta-box a{display:inline-block;background:#90caf9;color:#0d1b3e;font-weight:700;text-decoration:none;padding:10px 20px;border-radius:8px}
+#bk-wrap .steps{display:flex;justify-content:space-between;margin-bottom:18px;font-size:.72rem;color:#aaa}
+#bk-wrap .steps span{flex:1;text-align:center}
+#bk-wrap .steps b{display:block;font-size:1.1rem;color:#5c6bc0}
+</style>
+
+<h2>📘 本づくりキット</h2>
+<p class="sub">原稿を入れるだけ。ページ数計算・背幅/表紙サイズの自動チェック・電子書籍(EPUB)＆ペーパーバック原稿を一気に作成。<b>完全無料・登録不要・あなたのブラウザ内で完結</b>。</p>
+
+<div class="steps">
+  <span><b>1</b>原稿を入れる</span>
+  <span><b>2</b>サイズ自動チェック</span>
+  <span><b>3</b>ファイル生成</span>
+</div>
+
+<!-- STEP1: 原稿入力 -->
+<div class="card">
+  <label>① 原稿ファイル <span class="badge">無料</span></label>
+  <div class="drop" id="bk-drop" onclick="document.getElementById('bk-ms').click()">
+    <div style="font-size:2rem">📄</div>
+    <strong id="bk-drop-label">クリック or ドラッグ＆ドロップ</strong>
+    <p>Word(.docx) / テキスト(.txt) / Mac(.pages) / PDF に対応</p>
+    <input type="file" id="bk-ms" accept=".docx,.txt,.pages,.pdf">
+  </div>
+
+  <div class="row">
+    <div>
+      <label>② 書名 <span class="badge">無料</span></label>
+      <input type="text" id="bk-title" placeholder="例：はじめての出版">
+    </div>
+    <div>
+      <label>③ 著者名 <span class="badge">無料</span></label>
+      <input type="text" id="bk-author" placeholder="例：日原裕太">
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label>④ 判型（本のサイズ）</label>
+      <select id="bk-trim">
+        <option value="A5">A5（148×210mm）標準</option>
+        <option value="B6">B6（128×182mm）</option>
+        <option value="bunko">文庫（105×148mm）</option>
+        <option value="6x9">6×9インチ（152×229mm）</option>
+        <option value="5x8">5×8インチ（127×203mm）</option>
+      </select>
+    </div>
+    <div>
+      <label>⑤ 用紙</label>
+      <select id="bk-paper">
+        <option value="cream">クリーム（小説・実用書向け）</option>
+        <option value="white">白色（写真・図表多め）</option>
+      </select>
+    </div>
+  </div>
+
+  <label>⑥ 表紙画像 <span class="badge opt">任意</span></label>
+  <input type="file" id="bk-cover" accept=".jpg,.jpeg,.png" class="cvr">
+  <p class="note">表紙がなくても大丈夫。下で「必要な表紙サイズ」を自動で計算します。</p>
+
+  <button class="btn" id="bk-analyze" onclick="bkAnalyze()">🔍 原稿をチェックする（無料）</button>
+  <div class="prog" id="bk-prog1"><span class="spin"></span>原稿を解析中…</div>
+  <div class="err" id="bk-err"></div>
+</div>
+
+<!-- STEP2: 自動チェック結果 -->
+<div class="spec" id="bk-spec">
+  <h3>📐 自動チェック結果</h3>
+  <div class="grid">
+    <div class="item"><div class="k">本文の文字数</div><div class="v" id="sp-chars">—</div></div>
+    <div class="item"><div class="k">推定ページ数</div><div class="v" id="sp-pages">—</div></div>
+    <div class="item"><div class="k">背表紙の幅（背幅）</div><div class="v" id="sp-spine">—</div></div>
+    <div class="item"><div class="k">本文サイズ（判型）</div><div class="v" id="sp-trim">—</div></div>
+    <div class="item" style="grid-column:1/3"><div class="k">📕 ペーパーバック表紙の必要サイズ（表1+背+表4・塗り足し込み）</div><div class="v" id="sp-cover">—</div></div>
+    <div class="item" style="grid-column:1/3"><div class="k">🖼️ 表紙画像の推奨解像度（300dpi）</div><div class="v" id="sp-coverpx">—</div></div>
+  </div>
+  <p class="note" id="sp-warn"></p>
+
+  <button class="btn" id="bk-gen" onclick="bkGenerate()" style="margin-top:16px">📦 ファイルを一気に作る（EPUB＋ペーパーバック原稿）</button>
+  <div class="prog" id="bk-prog2"><span class="spin"></span>ファイル生成中…</div>
+  <div class="dlbox" id="bk-dlbox"></div>
+
+  <!-- 宣伝オプト -->
+  <div class="promo">
+    <label>
+      <input type="checkbox" id="bk-promo">
+      <span>✨ この本を cortis出版の公式サイトで紹介してほしい（無料）</span>
+    </label>
+    <div class="desc">掲載OKの方には、特典として<b>プロ仕様のおしゃれな表紙を1点プレゼント</b>。チェックを入れてファイルを作ると、応募メールが自動で開きます（書名・著者名が入った状態）。</div>
+  </div>
+</div>
+
+<div class="cta-box">
+  <p>表紙デザイン・レイアウト調整・KDP出版代行までプロにお任せ（実績350冊以上）</p>
+  <a href="https://cortispublisher.com/" target="_blank" rel="noopener">cortis出版に無料相談する →</a>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function(){
+"use strict";
+// ─── 定数：判型 (mm) ───
+const TRIMS = {
+  "A5":{w:148,h:210,label:"A5"},
+  "B6":{w:128,h:182,label:"B6"},
+  "bunko":{w:105,h:148,label:"文庫"},
+  "6x9":{w:152.4,h:228.6,label:"6×9in"},
+  "5x8":{w:127,h:203.2,label:"5×8in"}
+};
+// 基準書ベースの余白(mm)：内側16 / 外側13 / 上下15
+const MARGIN={inner:16,outer:13,top:15,bottom:15};
+const FONT_PT=10.5, LINE_SP=1.7, MM_PER_PT=0.3528, IN=25.4;
+// 用紙ごとのページあたり背幅(inch/page)
+const PAPER_SPINE={cream:0.0025, white:0.002252};
+const BLEED_IN=0.125;
+
+let _state={text:"",html:"",chars:0,pages:0,coverBuf:null,coverName:null};
+
+const $=id=>document.getElementById(id);
+
+// ─── D&D ───
+const drop=$("bk-drop"),msInput=$("bk-ms"),dropLabel=$("bk-drop-label");
+msInput.addEventListener("change",()=>{if(msInput.files[0])dropLabel.textContent="✅ "+msInput.files[0].name;});
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over");});
+drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");const f=e.dataTransfer.files[0];if(f){msInput.files=e.dataTransfer.files;dropLabel.textContent="✅ "+f.name;}});
+
+function showErr(m){const e=$("bk-err");e.textContent="⚠️ "+m;e.classList.add("show");}
+function clearErr(){$("bk-err").classList.remove("show");}
+
+// ─── テキスト抽出 ───
+async function extractText(file){
+  const ext=file.name.split(".").pop().toLowerCase();
+  if(ext==="txt"){
+    const t=await file.text();
+    return {text:t,html:t.split(/\n\s*\n/).map(p=>"<p>"+esc(p.replace(/\n/g,"<br>"))+"</p>").join("\n")};
+  }
+  if(ext==="docx"){
+    const ab=await file.arrayBuffer();
+    const r=await mammoth.convertToHtml({arrayBuffer:ab});
+    const d=new DOMParser().parseFromString(r.value,"text/html");
+    return {text:d.body.textContent||"",html:r.value};
+  }
+  if(ext==="pdf"){
+    const ab=await file.arrayBuffer();
+    return await pdfToHtml(ab);
+  }
+  if(ext==="pages"){
+    // .pages = ZIPパッケージ。プレビューPDFを探してテキスト化
+    const ab=await file.arrayBuffer();
+    const zip=await JSZip.loadAsync(ab);
+    let pdfEntry=null;
+    zip.forEach((path,e)=>{ if(/preview\.pdf$/i.test(path)||/QuickLook\/Preview\.pdf$/i.test(path)) pdfEntry=e; });
+    if(pdfEntry){
+      const pdfBuf=await pdfEntry.async("arraybuffer");
+      return await pdfToHtml(pdfBuf);
+    }
+    throw new Error(".pagesから本文を取り出せませんでした。Pagesで「書き出す→Word/PDF」してから再度お試しください。");
+  }
+  throw new Error("対応形式：docx / txt / pages / pdf");
+}
+
+async function pdfToHtml(ab){
+  const lib=await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs");
+  lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+  const pdf=await lib.getDocument({data:ab}).promise;
+  let text="",html="";
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const c=await page.getTextContent();
+    const line=c.items.map(it=>it.str).join("");
+    text+=line+"\n";
+    html+="<p>"+esc(line)+"</p>\n";
+  }
+  return {text,html};
+}
+
+// ─── ① チェック ───
+window.bkAnalyze=async function(){
+  clearErr();
+  const file=msInput.files[0];
+  if(!file){showErr("原稿ファイルを選んでください");return;}
+  $("bk-analyze").disabled=true;$("bk-prog1").classList.add("show");
+  try{
+    const {text,html}=await extractText(file);
+    const chars=(text.replace(/\s/g,"")).length;
+    if(chars<50)throw new Error("本文がほとんど検出できませんでした。ファイルをご確認ください。");
+    _state.text=text;_state.html=html;_state.chars=chars;
+
+    // 表紙
+    const cf=$("bk-cover").files[0];
+    if(cf){_state.coverBuf=await cf.arrayBuffer();_state.coverName=cf.name;}
+
+    const trim=TRIMS[$("bk-trim").value];
+    const pages=estimatePages(chars,trim);
+    _state.pages=pages;
+    const spineIn=pages*PAPER_SPINE[$("bk-paper").value];
+    const spineMm=spineIn*IN;
+
+    // フルカバー寸法(mm)：塗り足し込み 表4+背+表1
+    const coverW=(BLEED_IN*2)*IN + trim.w*2 + spineMm;
+    const coverH=trim.h + (BLEED_IN*2)*IN;
+    const pxW=Math.round((coverW/IN)*300), pxH=Math.round((coverH/IN)*300);
+
+    $("sp-chars").innerHTML=chars.toLocaleString()+" <small>字</small>";
+    $("sp-pages").innerHTML=pages+" <small>ページ（推定）</small>";
+    $("sp-spine").innerHTML=spineMm.toFixed(1)+" <small>mm</small>";
+    $("sp-trim").innerHTML=trim.label+" <small>"+trim.w+"×"+trim.h+"mm</small>";
+    $("sp-cover").innerHTML=coverW.toFixed(1)+" × "+coverH.toFixed(1)+" <small>mm</small>";
+    $("sp-coverpx").innerHTML=pxW.toLocaleString()+" × "+pxH.toLocaleString()+" <small>px</small>";
+
+    let warn=[];
+    if(pages<24)warn.push("ペーパーバックは最低24ページが必要です（現在の推定: "+pages+"p）。");
+    if(_state.coverBuf){
+      warn.push("※アップした表紙は電子書籍(EPUB)用に使います。ペーパーバックは上記サイズで別途ご用意ください。");
+    }
+    $("sp-warn").innerHTML = warn.length ? "⚠️ "+warn.join("<br>") : "✅ ペーパーバックの基準を満たしています。";
+    $("bk-spec").classList.add("show");
+    $("bk-spec").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }catch(e){showErr(e.message);}
+  finally{$("bk-analyze").disabled=false;$("bk-prog1").classList.remove("show");}
+};
+
+function estimatePages(chars,trim){
+  const tw=trim.w-MARGIN.inner-MARGIN.outer;   // 本文幅mm
+  const th=trim.h-MARGIN.top-MARGIN.bottom;    // 本文高mm
+  const charMm=FONT_PT*MM_PER_PT;              // 1文字の幅
+  const lineMm=FONT_PT*LINE_SP*MM_PER_PT;      // 行送り
+  const perLine=Math.floor(tw/charMm);
+  const perPageLines=Math.floor(th/lineMm);
+  const perPage=Math.max(1,perLine*perPageLines);
+  let p=Math.ceil(chars/perPage);
+  p+=4; // 表紙裏・扉・奥付など前後
+  if(p%2)p++; // 偶数ページに
+  return p;
+}
+
+// ─── ③ 生成 ───
+window.bkGenerate=async function(){
+  $("bk-gen").disabled=true;$("bk-prog2").classList.add("show");
+  const box=$("bk-dlbox");box.innerHTML="";box.classList.remove("show");
+  try{
+    const title=$("bk-title").value||(msInput.files[0]?.name||"book").replace(/\.[^.]+$/,"");
+    const author=$("bk-author").value||"著者名";
+
+    // EPUB
+    const epub=await buildEpub(title,author,_state.html,_state.coverBuf,_state.coverName);
+    addDownload(box,"📘 EPUB（電子書籍）",epub,sanitize(title)+".epub");
+
+    // ペーパーバック本文（印刷用HTML→PDF保存）
+    const trim=TRIMS[$("bk-trim").value];
+    const interHtml=buildInteriorHtml(title,author,_state.html,trim);
+    const blob=new Blob([interHtml],{type:"text/html"});
+    const btn=document.createElement("button");
+    btn.className="btn ghost";btn.style.flex="1";btn.style.minWidth="200px";
+    btn.textContent="📄 ペーパーバック原稿を開く（→ 印刷でPDF保存）";
+    btn.onclick=()=>{const w=window.open();w.document.write(interHtml);w.document.close();};
+    box.appendChild(btn);
+    box.classList.add("show");
+
+    // 宣伝オプト → 応募メール
+    if($("bk-promo").checked){
+      const subject=encodeURIComponent("【掲載＆表紙プレゼント希望】"+title);
+      const body=encodeURIComponent(
+        "cortis出版さん\n\n自作の本を公式サイトで紹介してほしいです。特典の表紙プレゼントも希望します。\n\n"+
+        "■書名："+title+"\n■著者名："+author+"\n■判型："+trim.label+"\n■推定ページ数："+_state.pages+"p\n\n"+
+        "（この下に本のテーマ・ジャンル・雰囲気のご希望があればご記入ください）\n");
+      const mail="mailto:fullneruson@gmail.com?subject="+subject+"&body="+body;
+      const a=document.createElement("a");
+      a.className="btn";a.style.flex="1";a.style.minWidth="200px";a.style.textDecoration="none";a.style.textAlign="center";
+      a.href=mail;a.textContent="✉️ 掲載＆表紙プレゼントに応募する";
+      box.appendChild(a);
+    }
+  }catch(e){showErr(e.message);}
+  finally{$("bk-gen").disabled=false;$("bk-prog2").classList.remove("show");}
+};
+
+function addDownload(box,label,blob,fname){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.className="btn";a.style.flex="1";a.style.minWidth="200px";a.style.textDecoration="none";a.style.textAlign="center";
+  a.href=url;a.download=fname;a.textContent=label;
+  box.appendChild(a);
+}
+
+// ─── ペーパーバック印刷用HTML（@pageで判型指定） ───
+function buildInteriorHtml(title,author,bodyHtml,trim){
+  return '<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>'+esc(title)+'</title>'+
+  '<style>@page{size:'+trim.w+'mm '+trim.h+'mm;margin:'+MARGIN.top+'mm '+MARGIN.outer+'mm '+MARGIN.bottom+'mm '+MARGIN.inner+'mm}'+
+  'body{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:'+FONT_PT+'pt;line-height:'+LINE_SP+';margin:0}'+
+  'h1{font-size:1.6em;page-break-before:always;margin:2em 0 1em}h2{font-size:1.3em;margin:1.4em 0 .6em}'+
+  'h3{font-size:1.1em;margin:1em 0 .4em}p{margin:0 0 .3em;text-indent:1em}'+
+  '.cover-page{text-align:center;page-break-after:always;padding-top:30%}'+
+  '.cover-page h1{font-size:2.2em;page-break-before:auto;border:none}'+
+  '.cover-page .au{margin-top:3em;font-size:1.1em}'+
+  '@media print{.noprint{display:none}}'+
+  '.tip{background:#fffbe6;border:1px solid #f0d000;padding:12px;margin:10px;font-family:sans-serif;font-size:13px}</style></head><body>'+
+  '<div class="tip noprint">📄 この画面で <b>Ctrl/⌘ + P</b> →「PDFとして保存」を選ぶと、KDPペーパーバック用の本文PDFになります。（判型 '+trim.label+' / 余白は基準書準拠）</div>'+
+  '<div class="cover-page"><h1>'+esc(title)+'</h1><div class="au">'+esc(author)+'</div></div>'+
+  bodyHtml+'</body></html>';
+}
+
+// ─── EPUB生成 ───
+async function buildEpub(title,author,htmlBody,coverBuf,coverName){
+  const id=crypto.randomUUID();
+  const cExt=coverName?coverName.split(".").pop().toLowerCase():"jpg";
+  const cMime=cExt==="png"?"image/png":"image/jpeg";
+  const cFile="cover."+cExt;
+  const cItem=coverBuf?'<item id="cover-img" href="images/'+cFile+'" media-type="'+cMime+'"/>':'';
+  const cMeta=coverBuf?'<meta name="cover" content="cover-img"/>':'';
+  const xhtml='<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ja"><head><meta charset="utf-8"/><title>'+esc(title)+'</title><link rel="stylesheet" type="text/css" href="../css/style.css"/></head><body><h1 class="bktitle">'+esc(title)+'</h1>'+htmlBody+'</body></html>';
+  const css='body{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.8;margin:1em}h1{font-size:1.6em;margin:1.2em 0 .6em}h2{font-size:1.3em;margin:1em 0 .5em;border-bottom:1px solid #ccc}h3{font-size:1.1em}p{margin:.4em 0;text-indent:1em}.bktitle{text-align:center;font-size:1.8em}';
+  const opf='<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="2.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf"><dc:title>'+esc(title)+'</dc:title><dc:creator opf:role="aut">'+esc(author)+'</dc:creator><dc:language>ja</dc:language><dc:identifier id="bookid">'+id+'</dc:identifier>'+cMeta+'</metadata><manifest><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="css" href="css/style.css" media-type="text/css"/><item id="content" href="xhtml/content.xhtml" media-type="application/xhtml+xml"/>'+cItem+'</manifest><spine toc="ncx"><itemref idref="content"/></spine></package>';
+  const ncx='<?xml version="1.0" encoding="utf-8"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="'+id+'"/></head><docTitle><text>'+esc(title)+'</text></docTitle><navMap><navPoint id="np0" playOrder="1"><navLabel><text>本文</text></navLabel><content src="xhtml/content.xhtml"/></navPoint></navMap></ncx>';
+  const container='<?xml version="1.0" encoding="utf-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>';
+  const zip=new JSZip();
+  zip.file("mimetype","application/epub+zip",{compression:"STORE"});
+  zip.file("META-INF/container.xml",container);
+  zip.file("OEBPS/content.opf",opf);
+  zip.file("OEBPS/toc.ncx",ncx);
+  zip.file("OEBPS/css/style.css",css);
+  zip.file("OEBPS/xhtml/content.xhtml",xhtml);
+  if(coverBuf)zip.file("OEBPS/images/"+cFile,coverBuf);
+  return await zip.generateAsync({type:"blob",mimeType:"application/epub+zip"});
+}
+
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function sanitize(s){return (s||"book").slice(0,30).replace(/[\\/:*?"<>|]/g,"_");}
+})();
+</script>
+</div>

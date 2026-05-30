@@ -1,0 +1,250 @@
+<!-- ============================================================
+     EPUB無料変換ツール — WordPress埋め込み用（サーバーレス版）
+     WordPressのカスタムHTMLブロックにそのまま貼り付けてください
+     ============================================================ -->
+<div id="epub-tool-wrap">
+<style>
+#epub-tool-wrap *{box-sizing:border-box;margin:0;padding:0}
+#epub-tool-wrap{font-family:"Hiragino Sans","Yu Gothic",sans-serif;color:#333;max-width:640px;margin:0 auto}
+#epub-tool-wrap h2{font-size:1.4rem;color:#1a1a2e;margin-bottom:6px}
+#epub-tool-wrap .sub{color:#777;font-size:.85rem;margin-bottom:20px}
+#epub-tool-wrap .card{background:#fff;border-radius:12px;padding:28px;box-shadow:0 2px 16px rgba(0,0,0,.08)}
+#epub-tool-wrap label{display:block;font-weight:700;margin:16px 0 5px;font-size:.88rem}
+#epub-tool-wrap .badge{font-size:.7rem;background:#e8f5e9;color:#2e7d32;border-radius:4px;padding:2px 5px;margin-left:5px}
+#epub-tool-wrap .badge.opt{background:#fff3e0;color:#e65100}
+#epub-tool-wrap input[type=text]{width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:8px;font-size:.9rem}
+#epub-tool-wrap input[type=text]:focus{outline:none;border-color:#5c6bc0}
+#epub-tool-wrap .drop{border:2px dashed #bbb;border-radius:10px;padding:24px 16px;text-align:center;cursor:pointer;background:#fafafa;transition:all .2s}
+#epub-tool-wrap .drop.over{border-color:#5c6bc0;background:#eef0fb}
+#epub-tool-wrap .drop p{color:#888;font-size:.85rem;margin-top:6px}
+#epub-tool-wrap .drop strong{color:#5c6bc0}
+#epub-tool-wrap input[type=file]{display:none}
+#epub-tool-wrap .cvr-input{width:100%;padding:8px;border:1.5px solid #ddd;border-radius:8px;font-size:.85rem;cursor:pointer}
+#epub-tool-wrap .btn{width:100%;margin-top:20px;padding:14px;background:#5c6bc0;color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;transition:background .2s}
+#epub-tool-wrap .btn:hover{background:#3949ab}
+#epub-tool-wrap .btn:disabled{background:#aaa;cursor:not-allowed}
+#epub-tool-wrap .prog{display:none;text-align:center;margin-top:16px;color:#5c6bc0}
+#epub-tool-wrap .prog.show{display:block}
+#epub-tool-wrap .spin{display:inline-block;width:22px;height:22px;border:3px solid #ddd;border-top-color:#5c6bc0;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#epub-tool-wrap .ok{display:none;margin-top:14px;padding:14px;background:#e8f5e9;border-radius:8px;text-align:center}
+#epub-tool-wrap .ok.show{display:block}
+#epub-tool-wrap .err{display:none;margin-top:12px;padding:12px;background:#ffebee;border-radius:8px;color:#c62828;font-size:.85rem}
+#epub-tool-wrap .err.show{display:block}
+#epub-tool-wrap .cta-box{margin-top:24px;padding:18px;background:#1a1a2e;border-radius:10px;text-align:center;color:#fff}
+#epub-tool-wrap .cta-box p{font-size:.82rem;opacity:.8;margin-bottom:6px}
+#epub-tool-wrap .cta-box a{color:#90caf9;font-weight:700;text-decoration:none}
+</style>
+
+<div id="epub-tool-wrap">
+  <h2>📘 EPUB無料変換ツール</h2>
+  <p class="sub">Word(.docx) / PDF を KDP対応EPUBに自動変換 — 無料・登録不要・ブラウザだけで完結</p>
+
+  <div class="card">
+    <label>原稿ファイル <span class="badge">無料</span></label>
+    <div class="drop" id="drop-area" onclick="document.getElementById('ms-file').click()">
+      <div style="font-size:2rem">📄</div>
+      <strong id="drop-label">クリックまたはドラッグ＆ドロップ</strong>
+      <p>Word(.docx) または PDF に対応</p>
+      <input type="file" id="ms-file" accept=".docx,.pdf">
+    </div>
+
+    <label>著者名 <span class="badge">無料</span></label>
+    <input type="text" id="author-name" placeholder="例：日原裕太">
+
+    <label>表紙画像 <span class="badge opt">任意</span></label>
+    <input type="file" id="cover-file" accept=".jpg,.jpeg,.png" class="cvr-input" style="display:block">
+    <p style="font-size:.78rem;color:#999;margin-top:3px">KDP推奨: 2560×1600px / 表紙なしでも変換OK</p>
+
+    <button class="btn" id="convert-btn" onclick="startConvert()">✨ EPUBに変換する（無料）</button>
+  </div>
+
+  <div class="prog" id="prog"><span class="spin"></span>変換中…</div>
+  <div class="ok" id="ok-box">✅ 変換完了！ <a id="dl-link" href="#">EPUBをダウンロード</a></div>
+  <div class="err" id="err-box"></div>
+
+  <div class="cta-box">
+    <p>表紙デザイン・レイアウト調整・KDP出版代行はプロにお任せください（実績350冊以上）</p>
+    <a href="https://cortispublisher.com/" target="_blank" rel="noopener">👉 cortis出版に無料相談する</a>
+  </div>
+</div>
+
+<!-- ライブラリ読み込み -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
+
+<script>
+// ─── ドラッグ＆ドロップ ───────────────────────────────
+const dropArea = document.getElementById('drop-area');
+const fileInput = document.getElementById('ms-file');
+const dropLabel = document.getElementById('drop-label');
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) dropLabel.textContent = '✅ ' + fileInput.files[0].name;
+});
+dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('over'); });
+dropArea.addEventListener('dragleave', () => dropArea.classList.remove('over'));
+dropArea.addEventListener('drop', e => {
+  e.preventDefault(); dropArea.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f) { fileInput.files = e.dataTransfer.files; dropLabel.textContent = '✅ ' + f.name; }
+});
+
+// ─── メイン変換処理 ──────────────────────────────────
+async function startConvert() {
+  const btn = document.getElementById('convert-btn');
+  const prog = document.getElementById('prog');
+  const okBox = document.getElementById('ok-box');
+  const errBox = document.getElementById('err-box');
+
+  btn.disabled = true;
+  prog.classList.add('show');
+  okBox.classList.remove('show');
+  errBox.classList.remove('show');
+
+  try {
+    const file = fileInput.files[0];
+    if (!file) throw new Error('ファイルを選択してください');
+
+    const ext = file.name.split('.').pop().toLowerCase();
+    const author = document.getElementById('author-name').value || '著者名';
+    const coverFile = document.getElementById('cover-file').files[0];
+
+    let title = '', htmlBody = '';
+
+    if (ext === 'docx') {
+      const arrayBuf = await file.arrayBuffer();
+      const result = await mammoth.convertToHtml({ arrayBuffer: arrayBuf });
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(result.value, 'text/html');
+      title = doc.querySelector('h1')?.textContent || file.name.replace('.docx','');
+      htmlBody = result.value;
+    } else if (ext === 'pdf') {
+      const arrayBuf = await file.arrayBuffer();
+      htmlBody = await extractTextFromPdf(arrayBuf);
+      title = file.name.replace('.pdf','');
+    } else {
+      throw new Error('.docx または .pdf を選択してください');
+    }
+
+    const coverData = coverFile ? await readFileAsArrayBuffer(coverFile) : null;
+    const epubBlob = await buildEpub(title, author, htmlBody, coverData, coverFile?.name);
+
+    const url = URL.createObjectURL(epubBlob);
+    const dl = document.getElementById('dl-link');
+    dl.href = url;
+    dl.download = (title.slice(0,30) || 'book') + '.epub';
+    dl.click();
+    okBox.classList.add('show');
+  } catch(e) {
+    errBox.textContent = '⚠️ ' + e.message;
+    errBox.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    prog.classList.remove('show');
+  }
+}
+
+// ─── PDF テキスト抽出 ────────────────────────────────
+async function extractTextFromPdf(arrayBuf) {
+  // PDF.js をモジュールとして動的読み込み
+  const pdfjsLib = await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
+
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
+  let html = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    const lines = content.items.map(it => it.str).join(' ');
+    html += '<p>' + escHtml(lines) + '</p>\n';
+  }
+  return html;
+}
+
+// ─── EPUB（ZIP）生成 ────────────────────────────────
+async function buildEpub(title, author, htmlBody, coverBuf, coverFilename) {
+  const bookId = crypto.randomUUID();
+  const safeTitle = escXml(title);
+  const safeAuthor = escXml(author);
+
+  const contentXhtml = `<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ja">
+<head><meta charset="utf-8"/><title>${safeTitle}</title>
+<link rel="stylesheet" type="text/css" href="../css/style.css"/></head>
+<body>${htmlBody}</body></html>`;
+
+  const css = `body{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:1em;line-height:1.8;margin:1em}
+h1{font-size:1.6em;margin:1.2em 0 .6em}h2{font-size:1.3em;margin:1em 0 .5em;border-bottom:1px solid #ccc}
+h3{font-size:1.1em;margin:.8em 0 .4em}p{margin:.4em 0;text-indent:1em}`;
+
+  const coverExt = coverFilename ? coverFilename.split('.').pop().toLowerCase() : 'jpg';
+  const coverMime = ['png'].includes(coverExt) ? 'image/png' : 'image/jpeg';
+  const coverFname = 'cover.' + coverExt;
+
+  const coverItem = coverBuf
+    ? `<item id="cover-img" href="images/${coverFname}" media-type="${coverMime}"/>`  : '';
+  const coverMeta = coverBuf ? `<meta name="cover" content="cover-img"/>` : '';
+
+  const opf = `<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="2.0">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf">
+  <dc:title>${safeTitle}</dc:title>
+  <dc:creator opf:role="aut">${safeAuthor}</dc:creator>
+  <dc:language>ja</dc:language>
+  <dc:identifier id="bookid">${bookId}</dc:identifier>
+  ${coverMeta}
+</metadata>
+<manifest>
+  <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+  <item id="css" href="css/style.css" media-type="text/css"/>
+  <item id="content" href="xhtml/content.xhtml" media-type="application/xhtml+xml"/>
+  ${coverItem}
+</manifest>
+<spine toc="ncx"><itemref idref="content"/></spine>
+</package>`;
+
+  const ncx = `<?xml version="1.0" encoding="utf-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+<head><meta name="dtb:uid" content="${bookId}"/></head>
+<docTitle><text>${safeTitle}</text></docTitle>
+<navMap><navPoint id="np0" playOrder="1"><navLabel><text>本文</text></navLabel>
+<content src="xhtml/content.xhtml"/></navPoint></navMap></ncx>`;
+
+  const container = `<?xml version="1.0" encoding="utf-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles><rootfile full-path="OEBPS/content.opf"
+    media-type="application/oebps-package+xml"/></rootfiles></container>`;
+
+  const zip = new JSZip();
+  zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+  zip.file('META-INF/container.xml', container);
+  zip.file('OEBPS/content.opf', opf);
+  zip.file('OEBPS/toc.ncx', ncx);
+  zip.file('OEBPS/css/style.css', css);
+  zip.file('OEBPS/xhtml/content.xhtml', contentXhtml);
+  if (coverBuf) zip.file('OEBPS/images/' + coverFname, coverBuf);
+
+  const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' });
+  return blob;
+}
+
+function readFileAsArrayBuffer(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = rej;
+    r.readAsArrayBuffer(file);
+  });
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function escXml(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</div>

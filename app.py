@@ -83,9 +83,13 @@ async def convert(
     )
 
 
-# ─── 埋め込み用ウィジェット（iframe向け） ─────────────────────────────
+# ─── WordPress埋め込み用（サーバーレスJS版） ───────────────────────────
 @app.get("/widget", response_class=HTMLResponse)
 async def widget():
+    from pathlib import Path
+    wp = Path(__file__).parent / "wp_embed_v2.html"
+    if wp.exists():
+        return HTMLResponse(wp.read_text(encoding="utf-8"))
     return WIDGET_HTML
 
 
